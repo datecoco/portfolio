@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Kyoung Nae Park — Package Design Portfolio</title>
+<meta name="description" content="Kyoung Nae Park — 화장품 용기·패키지 디자인 포트폴리오">
+<style>
+  :root { --bg:#eceae6; --ink:#1d1d1f; --muted:#6b6b70; --line:#cfccc6; --bar:rgba(236,234,230,.88); }
+  * { box-sizing:border-box; }
+  html,body { height:100%; margin:0; }
+  body { position:fixed; inset:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif; display:flex; flex-direction:column; overflow:hidden; -webkit-tap-highlight-color:transparent; }
+  html:fullscreen body, html.fs body { background:#111; }
+
+  header, footer { flex:0 0 auto; display:flex; align-items:center; z-index:10; transition:opacity .35s ease; }
+  header { justify-content:space-between; gap:10px; height:34px; padding:0 12px; }
+  header h1 { margin:0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; font-weight:600; letter-spacing:.02em; }
+  .tools { display:flex; align-items:center; gap:6px; flex:0 0 auto; }
+  .tools a, .tools button { white-space:nowrap; font-size:12px; color:var(--muted); text-decoration:none; background:none; border:1px solid transparent; border-radius:4px; height:26px; min-width:0; padding:0 8px; display:inline-flex; align-items:center; gap:5px; cursor:pointer; font-family:inherit; }
+  .tools a:hover, .tools button:hover { color:var(--ink); border-color:var(--line); }
+  .tools svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  footer { justify-content:center; gap:14px; height:46px; padding:0 12px 4px; }
+
+  #stage { flex:1 1 auto; min-height:0; position:relative; display:flex; align-items:center; justify-content:center; }
+  #book { margin:0 auto; transition:transform .6s ease; }
+  #book.at-cover { transform:translateX(-25%); }
+  #book.at-end { transform:translateX(25%); }
+  #book.single { transform:none !important; }
+  .page { background:#fff; overflow:hidden; }
+  .page img { display:block; width:100%; height:100%; object-fit:contain; user-select:none; -webkit-user-drag:none; }
+
+  .nav { appearance:none; border:1px solid var(--line); background:#fff; color:var(--ink); height:32px; min-width:72px; padding:0 14px; font:inherit; font-size:13px; border-radius:4px; cursor:pointer; }
+  .nav:hover:not(:disabled) { border-color:var(--ink); }
+  .nav:disabled { opacity:.35; cursor:default; }
+  button:focus-visible, a:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+  #counter { min-width:72px; text-align:center; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  noscript { display:block; text-align:center; padding:24px; }
+
+  /* overlay mode: fullscreen, or very short viewports (phone landscape) — book uses the whole screen, bars float and auto-hide */
+  html.overlay header, html.overlay footer { position:fixed; left:0; right:0; background:var(--bar); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+  html.overlay header { top:0; }
+  html.overlay footer { bottom:0; }
+  html.overlay.idle header, html.overlay.idle footer { opacity:0; pointer-events:none; }
+  html.fs header, html.fs footer { --bar:rgba(20,20,20,.72); color:#eee; }
+  html.fs header h1, html.fs #counter, html.fs .tools a, html.fs .tools button { color:#ddd; }
+  html.fs .tools a:hover, html.fs .tools button:hover { color:#fff; border-color:#666; }
+  html.fs .nav { background:#222; color:#eee; border-color:#555; }
+  html.fs .nav:hover:not(:disabled) { border-color:#ccc; }
+
+  @media (max-width:640px) { header h1 { font-size:12px; } .tools a span.lbl, .tools button span.lbl { display:none; } .nav { min-width:64px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Kyoung Nae Park — Package Design Portfolio</h1>
+  <div class="tools">
+    <button id="fsBtn" type="button" title="전체화면 (F)" aria-label="전체화면"><svg viewBox="0 0 24 24"><path id="fsIcon" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl" id="fsLbl">전체화면</span></button>
+  </div>
+</header>
+<div id="stage">
+  <div id="book">
+      <div class="page" data-density="soft"><img data-src="img/page-01.webp" alt="Portfolio page 1" width="2000" height="1414" decoding="async"></div>
+      <div class="page" data-density="soft"><img data-src="img/page-02.webp" alt="Portfolio page 2" width="2000" height="1414" decoding="async"></div>
+      <div class="page" data-density="soft"><img data-src="img/page-03.webp" alt="Portfolio page 3" width="2000" height="1414" decoding="async"></div>
+      <div class="page" data-density="soft"><img data-src="img/page-04.webp" alt="Portfolio page 4" width="2000" height="1414" decoding="async"></div>
+      <div class="page" data-density="soft"><img data-src="img/page-05.webp" alt="Portfolio page 5" width="2000" height="1414" decoding="async"></div>
+      <div class="page" data-density="soft"><img data-src="img/page-06.webp" alt="Portfolio page 6" width="2000" height="1414" decoding="async"></div>
+      <div class="page" data-density="soft"><img data-src="img/page-07.webp" alt="Portfolio page 7" width="2000" height="1414" decoding="async"></div>
+      <div class="page" data-density="soft"><img data-src="img/page-08.webp" alt="Portfolio page 8" width="2000" height="1414" decoding="async"></div>
+      <div class="page" data-density="soft"><img data-src="img/page-09.webp" alt="Portfolio page 9" width="2000" height="1414" decoding="async"></div>
+      <div class="page" data-density="soft"><img data-src="img/page-10.webp" alt="Portfolio page 10" width="2000" height="1414" decoding="async"></div>
+      <div class="page" data-density="soft"><img data-src="img/page-11.webp" alt="Portfolio page 11" width="2000" height="1414" decoding="async"></div>
+      <div class="page" data-density="soft"><img data-src="img/page-12.webp" alt="Portfolio page 12" width="2000" height="1414" decoding="async"></div>
+  </div>
+  <noscript>자바스크립트를 켜면 책장을 넘기듯 볼 수 있습니다.</noscript>
+</div>
+<footer>
+  <button class="nav" id="prev" type="button" aria-label="이전 페이지">← 이전</button>
+  <span id="counter" aria-live="polite">1 / 12</span>
+  <button class="nav" id="next" type="button" aria-label="다음 페이지">다음 →</button>
+</footer>
+
+<script src="vendor/page-flip.browser.js"></script>
+<script>
+(function () {
+  var RATIO = 2000 / 1414;           // page width / height
+  var root = document.documentElement;
+  var stage = document.getElementById('stage');
+  var bookEl = document.getElementById('book');
+  var pages = Array.prototype.slice.call(bookEl.querySelectorAll('.page'));
+  var total = pages.length;
+  var counter = document.getElementById('counter');
+  var prevBtn = document.getElementById('prev');
+  var nextBtn = document.getElementById('next');
+  var fsBtn = document.getElementById('fsBtn');
+  var fsLbl = document.getElementById('fsLbl');
+  var PORTRAIT_BELOW = 700;          // single page under this width
+  var flip;
+
+  // ---- lazy loading: only load pages near the current one
+  function loadAround(idx) {
+    for (var i = Math.max(0, idx - 1); i <= Math.min(total - 1, idx + 4); i++) {
+      var img = pages[i].querySelector('img');
+      if (img && !img.src && img.dataset.src) img.src = img.dataset.src;
+    }
+  }
+  loadAround(0);
+
+  // ---- fullscreen helpers (standard + webkit-prefixed)
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  var fsSupported = !!(root.requestFullscreen || root.webkitRequestFullscreen);
+  function toggleFullscreen() {
+    if (!fsSupported) return;
+    if (fsElement()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+    else { (root.requestFullscreen || root.webkitRequestFullscreen).call(root); }
+  }
+  if (!fsSupported) fsBtn.style.display = 'none';
+
+  // ---- sizing: book fills the stage as large as possible, keeping the page ratio
+  function fit() {
+    var inFs = !!fsElement();
+    var overlay = inFs || window.innerHeight < 500;
+    root.classList.toggle('fs', inFs);
+    root.classList.toggle('overlay', overlay);
+    fsLbl.textContent = inFs ? '전체화면 종료' : '전체화면';
+    fsBtn.title = inFs ? '전체화면 종료 (Esc)' : '전체화면 (F)';
+    var vw = stage.clientWidth, vh = stage.clientHeight;
+    var m = overlay ? 0 : 4;
+    var availW = vw - 2 * m, availH = vh - 2 * m;
+    var portrait = document.documentElement.clientWidth < PORTRAIT_BELOW;
+    var w = portrait ? Math.min(availW, availH * RATIO) : Math.min(availW, availH * 2 * RATIO);
+    var h = portrait ? w / RATIO : w / (2 * RATIO);
+    bookEl.style.width = Math.max(1, Math.floor(w)) + 'px';
+    bookEl.style.height = Math.max(1, Math.floor(h)) + 'px';
+  }
+  fit();
+
+  flip = new St.PageFlip(bookEl, {
+    width: 2000, height: 1414,
+    size: 'stretch',
+    minWidth: PORTRAIT_BELOW / 2,    // library switches to single-page below 2*minWidth = 700px
+    maxWidth: 3000,
+    minHeight: 100, maxHeight: 3000,
+    autoSize: false,                 // we size the container ourselves (fit)
+    showCover: true,
+    usePortrait: true,
+    maxShadowOpacity: 0.35,
+    flippingTime: 800,
+    drawShadow: true,
+    mobileScrollSupport: true,
+    swipeDistance: 20,
+    startZIndex: 0
+  });
+  bookEl.style.minWidth = '0'; bookEl.style.minHeight = '0';
+  flip.loadFromHTML(pages);
+
+  function update() {
+    var idx = flip.getCurrentPageIndex();
+    var portrait = flip.getOrientation() === 'portrait';
+    var label;
+    if (portrait || idx === 0 || idx === total - 1) label = (idx + 1);
+    else { var left = idx % 2 === 1 ? idx : idx - 1; label = (left + 1) + '–' + (left + 2); }
+    counter.textContent = label + ' / ' + total;
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx >= total - 1;
+    bookEl.classList.toggle('single', portrait);
+    bookEl.classList.toggle('at-cover', !portrait && idx === 0);
+    bookEl.classList.toggle('at-end', !portrait && idx === total - 1);
+    loadAround(idx);
+  }
+  flip.on('flip', update);
+  flip.on('changeOrientation', update);
+  flip.on('init', update);
+  update();
+
+  // ---- re-layout keeping the current page (resize, orientation change, fullscreen enter/exit)
+  function relayout() {
+    var idx = flip.getCurrentPageIndex();
+    fit();
+    flip.update();
+    if (flip.getCurrentPageIndex() !== idx) flip.turnToPage(idx);
+    update();
+  }
+  var rt;
+  function scheduleRelayout() {
+    clearTimeout(rt);
+    rt = setTimeout(relayout, 80);
+    setTimeout(relayout, 400);        // second pass: some browsers report the final size late (fullscreen / rotation)
+  }
+  window.addEventListener('resize', scheduleRelayout);
+  window.addEventListener('orientationchange', scheduleRelayout);
+  document.addEventListener('fullscreenchange', scheduleRelayout);
+  document.addEventListener('webkitfullscreenchange', scheduleRelayout);
+  if (window.ResizeObserver) new ResizeObserver(function () { scheduleRelayout(); }).observe(stage);
+
+  // ---- controls
+  prevBtn.addEventListener('click', function () { flip.flipPrev(); });
+  nextBtn.addEventListener('click', function () { flip.flipNext(); });
+  fsBtn.addEventListener('click', toggleFullscreen);
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'ArrowRight') { flip.flipNext(); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft') { flip.flipPrev(); e.preventDefault(); }
+    else if (e.key === 'f' || e.key === 'F') { toggleFullscreen(); e.preventDefault(); }
+    wake();
+  });
+
+  // ---- auto-hide bars in overlay mode (fullscreen / short screens)
+  var idleTimer;
+  function wake() {
+    root.classList.remove('idle');
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { if (root.classList.contains('overlay')) root.classList.add('idle'); }, 2500);
+  }
+  ['mousemove', 'mousedown', 'touchstart', 'pointerdown'].forEach(function (ev) { document.addEventListener(ev, wake, { passive: true }); });
+  wake();
+
+  window.__flip = flip;
+})();
+</script>
+</body>
+</html>
